@@ -14,6 +14,7 @@ function dismissTitleScreen(){
   titleScreen.classList.add('hide');
   gameWrap.classList.add('revealed');
   AdBanner.start();
+  onGameRevealed();
   titleScreen.addEventListener('transitionend', ()=>{
     titleScreen.style.display = 'none';
   }, { once:true });
