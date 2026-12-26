@@ -112,6 +112,7 @@
       Place exactly <b>one owl</b> in every row, every column, and every colored territory.
       Owls may never touch &mdash; not even diagonally.
     </p>
+    <div class="title-daily" id="titleDaily"></div>
     <div class="tap-prompt">tap to play</div>
   </div>
   <div class="studio-credit" id="studioCredit">PLASTICINE GAMES</div>
@@ -179,6 +180,7 @@
     <button class="btn clear" id="clearBtn">Reset</button>
     <button class="btn" id="hintBtn">Hint</button>
     <button class="btn primary" id="newBtn">New puzzle</button>
+    <button class="btn primary" id="resultsBtn" hidden>Results</button>
   </div>
 
   </main>
@@ -244,6 +246,7 @@
     <h2 id="winTitle">Every owl is home</h2>
     <p id="winStats">Solved in 00:00.</p>
     <div class="new-best" id="newBestBadge">New Best!</div>
+    <p class="daily-countdown"></p>
     <div style="display:flex; gap:8px;">
       <button class="btn" id="shareWinBtn" style="width:100%;">Share puzzle</button>
       <button class="btn primary" id="playAgainBtn" style="width:100%;">Play again</button>
@@ -256,7 +259,8 @@
     <button type="button" class="tut-close-btn" id="loseCloseBtn" aria-label="Close" data-modal-dismiss>✕</button>
     <div class="paw" id="loseOwlIcon" aria-hidden="true"></div>
     <h2 id="loseTitle">Out of hearts</h2>
-    <p>Too many owls bumped into each other. Try this board again, or start a fresh one.</p>
+    <p id="loseText">Too many owls bumped into each other. Try this board again, or start a fresh one.</p>
+    <p class="daily-countdown"></p>
     <div style="display:flex; gap:8px;">
       <button class="btn" id="retryBtn" style="width:100%;">Retry board</button>
       <button class="btn primary" id="freshBtn" style="width:100%;">New puzzle</button>
@@ -309,6 +313,7 @@
 <script src="js/game/sprites.js"></script>
 <script src="js/game/state.js"></script>
 <script src="js/game/storage.js"></script>
+<script src="js/daily/daily.js"></script>
 <script src="js/game/board.js"></script>
 <script src="js/game/rules.js"></script>
 <script src="js/game/input.js"></script>
