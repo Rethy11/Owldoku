@@ -52,6 +52,9 @@ async function captureResultImage(won){
     }
   }
 
+  // a frozen countdown would be meaningless in a shared picture
+  clone.querySelectorAll('.daily-countdown').forEach(el => el.remove());
+
   const rect = cardEl.getBoundingClientRect();
   clone.style.position = 'fixed';
   clone.style.left = '-10000px';
@@ -78,18 +81,33 @@ async function captureResultImage(won){
 // image attached, then without the image if that combination gets
 // rejected, then finally just copy the puzzle link to the clipboard on
 // platforms with no native share at all.
-async function sharePuzzle(btn, won){
-  if(!currentPuzzleCode) return;
-  Sound.button();
-  let shareUrl;
+// A link that reproduces this exact board (endless mode).
+function puzzleShareURL(){
   try{
     const url = new URL(SITE_URL);
     url.searchParams.set('p', currentPuzzleCode);
-    shareUrl = url.toString();
+    return url.toString();
   }catch(e){
-    shareUrl = SITE_URL + '?p=' + encodeURIComponent(currentPuzzleCode);
+    return SITE_URL + '?p=' + encodeURIComponent(currentPuzzleCode);
   }
-  const shareText = won
+}
+
+// Everyone has the same board each day, so the daily result only needs to
+// name the day and point at the site.
+function dailyShareText(won){
+  const title = `Owldoku #${dayNumber(dailyKey)}`;
+  const tries = dailyAttempt > 1 ? ` (try ${dailyAttempt})` : '';
+  if(!won) return `${title}: the owls beat me today${tries} \u{1F989}`;
+  const lives = '\u2764\uFE0F'.repeat(hearts) + '\u{1F5A4}'.repeat(3 - hearts);
+  return `${title} \u{1F989} solved in ${formatTime(seconds)}${tries}\n${lives}`;
+}
+
+async function sharePuzzle(btn, won){
+  if(!currentPuzzleCode) return;
+  Sound.button();
+  const shareUrl = DAILY.enabled ? SITE_URL : puzzleShareURL();
+  const shareText = DAILY.enabled ? dailyShareText(won)
+    : won
     ? `Can you solve this ${N}\u00d7${N} Owldoku faster than me? I solved it in ${formatTime(seconds)}.`
     : `Can you beat this ${N}\u00d7${N} Owldoku? It got the best of me...`;
 
@@ -116,8 +134,9 @@ async function sharePuzzle(btn, won){
     }
   }
   try{
-    await navigator.clipboard.writeText(shareUrl);
-    shareFeedback(btn, 'Link copied!');
+    // Daily copies the whole result, not just a bare link to the home page.
+    await navigator.clipboard.writeText(DAILY.enabled ? `${shareText}\n${shareUrl}` : shareUrl);
+    shareFeedback(btn, DAILY.enabled ? 'Result copied!' : 'Link copied!');
   }catch(e){
     shareFeedback(btn, 'Copy failed');
   }
