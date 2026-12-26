@@ -13,7 +13,9 @@ function markTutorialSeen(){
 /* ---------- best-time tracking (per size + difficulty), via localStorage ---------- */
 const BEST_TIMES_KEY = 'owldoku_best_times';
 
-function difficultyKey(n, diff){ return `${n}x${n}-${diff}`; }
+// All daily puzzles share one record of their own, so times set in endless
+// mode never show up as a daily best (or the other way round).
+function difficultyKey(n, diff){ return DAILY.enabled ? 'daily' : `${n}x${n}-${diff}`; }
 
 function loadBestTimes(){
   try{
