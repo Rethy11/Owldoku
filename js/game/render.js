@@ -60,6 +60,7 @@ function render(){
     }
   }
   document.getElementById('hearts').innerHTML = heartsHTML();
+  saveDailyProgress();
 }
 
 function conflictXSvg(){
