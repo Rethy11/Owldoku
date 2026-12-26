@@ -9,18 +9,29 @@ function checkWin(){
   solved = true;
   clearInterval(timerInterval);
   Sound.win();
+  saveDailyProgress();
+  updateDailyControls();
   const isNewBest = maybeSaveBestTime(N, currentDifficulty, seconds);
   updateBestTimeDisplay();
-  document.getElementById('winStats').textContent = `Solved in ${formatTime(seconds)} with ${hearts} heart${hearts===1?'':'s'} left.`;
+  document.getElementById('winStats').textContent = winSummary();
   document.getElementById('newBestBadge').classList.toggle('show', isNewBest);
   document.getElementById('winOverlay').classList.add('show');
   startWinOwlCycle();
   launchConfetti();
 }
 
+function winSummary(){
+  const base = `Solved in ${formatTime(seconds)} with ${hearts} heart${hearts===1?'':'s'} left.`;
+  if(!DAILY.enabled) return base;
+  const tries = dailyAttempt > 1 ? ` Try ${dailyAttempt}.` : '';
+  return `Puzzle #${dayNumber(dailyKey)}. ${base}${tries}`;
+}
+
 function endGame(won){
   gameOver = true;
   clearInterval(timerInterval);
+  saveDailyProgress();
+  updateDailyControls();
   if(!won){
     Sound.lose();
     document.getElementById('loseOverlay').classList.add('show');
@@ -33,24 +44,32 @@ function formatTime(s){
   return `${m}:${sec}`;
 }
 
-function startTimer(){
+function startTimer(from=0){
   clearInterval(timerInterval);
-  seconds = 0;
-  document.getElementById('timer').textContent = '00:00';
+  seconds = from;
+  document.getElementById('timer').textContent = formatTime(seconds);
   timerInterval = setInterval(()=>{
+    // The daily clock only runs while the player can actually see the board.
+    if(DAILY.enabled && (!dailyRevealed || document.hidden)) return;
     seconds++;
     document.getElementById('timer').textContent = formatTime(seconds);
+    saveDailyProgress();
   },1000);
 }
 
 function resetMarksOnly(){
+  // Daily: Reset only wipes the marks, so it can't be used to refill hearts or
+  // restart the clock. After losing, it counts as another try.
+  const retrying = gameOver || hearts === 0;
+  if(DAILY.enabled && (solved || (retrying && !DAILY.allowRetry))) return;
+  if(DAILY.enabled && retrying) dailyAttempt++;
   clearConflictTimers();
   conflictCell = null;
   hideTip();
   for(let r=0;r<N;r++) for(let c=0;c<N;c++){
     if(!given[r][c]) mark[r][c]='empty';
   }
-  hearts = 3;
+  if(!DAILY.enabled || retrying) hearts = 3;
   gameOver = false;
   solved = false;
   selectedCell = null;
@@ -61,7 +80,9 @@ function resetMarksOnly(){
   document.getElementById('loseOverlay').classList.remove('show');
   stopWinOwlCycle();
   render();
-  startTimer();
+  updateDailyControls();
+  startTimer(DAILY.enabled ? seconds : 0);
+  saveDailyProgress();
 }
 
 function updateHintButton(){
@@ -143,12 +164,26 @@ function startPuzzle(result){
   currentPuzzleCode = packPuzzle(N, regionOf, result.clues, solutionPerm, currentDifficulty);
   try{
     const url = new URL(location.href);
-    url.searchParams.set('p', currentPuzzleCode);
+    // The daily board comes from the date, so it stays out of the address bar.
+    if(DAILY.enabled) url.searchParams.delete('p');
+    else url.searchParams.set('p', currentPuzzleCode);
     history.replaceState(null, '', url);
   }catch(e){ /* sandboxed environments may block history API — ignore */ }
+  if(DAILY.enabled){
+    seconds = 0;
+    const save = loadDailySave();
+    if(save) applyDailySave(save);
+    else dailyAttempt = 1;
+  }
   buildGridDOM();
   render();
-  startTimer();
+  updateDailyControls();
+  if(DAILY.enabled){
+    startTimer(seconds);
+    if(solved || gameOver) clearInterval(timerInterval);
+  } else {
+    startTimer();
+  }
 }
 
 // Bumped on every newGame() call so a slower, older generation can tell it's
