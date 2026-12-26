@@ -152,7 +152,6 @@ function syncFromOtherTab(){
   if(solved || gameOver) clearInterval(timerInterval);
   render();
   updateDailyControls();
-  updateBestTimeDisplay();
   if(dailyRevealed) showDailyResult();
 }
 
