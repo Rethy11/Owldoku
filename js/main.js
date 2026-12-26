@@ -62,6 +62,13 @@ document.getElementById('loseOwlIcon').innerHTML = owlIconHTML('sad');
 // without needing to open the music panel first
 renderMusicPanel();
 
-if(!loadPuzzleFromURL()){
+if(DAILY.enabled){
+  initDaily();
+  // let the page paint before spending time on generation
+  setTimeout(()=>{
+    startDailyGame();
+    if(dailyRevealed) showDailyResult();
+  }, 10);
+} else if(!loadPuzzleFromURL()){
   newGame();
 }
