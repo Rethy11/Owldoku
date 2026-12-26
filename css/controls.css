@@ -54,4 +54,3 @@ body.daily #freshBtn{ display:none; }
 .btn[hidden]{ display:none; }
 .daily-countdown{ display:none; font-variant-numeric:tabular-nums; }
 body.daily .daily-countdown{ display:block; }
-body.daily .title-daily{ margin-top:14px; font-size:0.9rem; font-weight:600; }
