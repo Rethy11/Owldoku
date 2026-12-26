@@ -1,7 +1,9 @@
 /* Puzzle generation, uniqueness solver, difficulty tuning */
 
 /* ---------- generation ---------- */
-function rand(n){ return Math.floor(Math.random()*n); }
+// Swapped for a date-seeded generator while the daily puzzle is being built.
+let rngSource = Math.random;
+function rand(n){ return Math.floor(rngSource()*n); }
 function shuffle(arr){
   for(let i=arr.length-1;i>0;i--){ const j=rand(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; }
   return arr;
