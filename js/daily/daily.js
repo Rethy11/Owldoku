@@ -45,11 +45,6 @@ function dayNumber(key){
   return Math.round((utc(key) - utc(DAILY.firstDay)) / 86400000) + 1;
 }
 
-function dayLabel(key){
-  const [y,m,d] = key.split('-').map(Number);
-  return new Date(y, m-1, d).toLocaleDateString('en-US', { month:'long', day:'numeric' });
-}
-
 // Timestamp at which the day key next changes. Searched for, not calculated,
 // so it is right for any time zone setting and across daylight saving.
 function nextRollover(now = Date.now()){
@@ -157,6 +152,7 @@ function syncFromOtherTab(){
   if(solved || gameOver) clearInterval(timerInterval);
   render();
   updateDailyControls();
+  updateBestTimeDisplay();
   if(dailyRevealed) showDailyResult();
 }
 
@@ -228,8 +224,6 @@ function initDaily(){
     ? "Too many owls bumped into each other. Give today's board another go."
     : 'Too many owls bumped into each other. Come back tomorrow for a new board.';
   document.getElementById('retryBtn').hidden = !DAILY.allowRetry;
-  document.getElementById('titleDaily').textContent =
-    `Daily puzzle #${dayNumber(dayKey())} · ${dayLabel(dayKey())}`;
 
   document.getElementById('resultsBtn').addEventListener('click', ()=>{ Sound.button(); showDailyResult(); });
 
