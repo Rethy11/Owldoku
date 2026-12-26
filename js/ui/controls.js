@@ -1,84 +1,56 @@
-/* Toolbar, confirm dialog, selects, owl/X mode buttons */
+/* ===================== mode bar (owl / X-mark placement) & toolbar
+   (hint / clear / new) buttons ===================== */
+.modebar{ display:flex; gap:8px; margin-top:min(0.3vh,3px); flex:0 0 auto; }
+.mode-btn{
+  flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+  background:var(--surface); border:1px solid var(--line); color:var(--ink-dim);
+  font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:0.78rem;
+  padding:8px 6px; border-radius:12px; cursor:pointer;
+  transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.mode-btn .ic{ width:1.15rem; height:1.15rem; vertical-align:-3px; display:inline-block; }
+.mode-btn.active{
+  border-color:var(--accent); background:var(--accent-dim); color:var(--ink);
+}
 
-document.getElementById('clearBtn').addEventListener('click', ()=>{
-  Sound.button();
-  if(hasInteracted){ openConfirm('reset'); } else { resetMarksOnly(); }
-});
-document.getElementById('hintBtn').addEventListener('click', hint);
-document.getElementById('newBtn').addEventListener('click', ()=>{
-  Sound.button();
-  if(hasInteracted){ openConfirm('new'); } else { newGame(); }
-});
-document.getElementById('playAgainBtn').addEventListener('click', newGame);
-document.getElementById('retryBtn').addEventListener('click', ()=>{ Sound.button(); resetMarksOnly(); });
-document.getElementById('freshBtn').addEventListener('click', newGame);
-// Just dismiss the overlay — the puzzle stays exactly as it is (solved or
-// game-over) underneath, so this never restarts a puzzle or generates a
-// new one. Timer/board/hearts state is untouched; checkWin()/endGame()
-// already stopped the timer before this overlay ever appeared.
-function closeResultOverlay(overlayId){
-  Sound.button();
-  document.getElementById(overlayId).classList.remove('show');
-  if(overlayId === 'winOverlay') stopWinOwlCycle();
+.toolbar{ display:flex; gap:8px; margin-top:min(0.3vh,3px); flex:0 0 auto; }
+.btn{
+  flex:1; background:var(--surface); border:1px solid var(--line); color:var(--ink);
+  font-family:'Space Grotesk', sans-serif; font-weight:500; font-size:0.74rem;
+  padding:8px 6px; border-radius:12px; cursor:pointer;
+  transition:border-color 0.15s ease, background 0.15s ease;
 }
-document.getElementById('winCloseBtn').addEventListener('click', ()=> closeResultOverlay('winOverlay'));
-document.getElementById('loseCloseBtn').addEventListener('click', ()=> closeResultOverlay('loseOverlay'));
-document.getElementById('sizeSelect').addEventListener('change', newGame);
-document.getElementById('difficultySelect').addEventListener('change', (e)=>{
-  if(e.target.value === 'nolines') showNolinesTutorial();
-  newGame();
-});
-let confirmAction = null; // 'reset' | 'new'
-const confirmOverlay = document.getElementById('confirmOverlay');
-const confirmText = document.getElementById('confirmText');
+.btn:hover{ border-color:var(--line-strong); background:var(--surface-2); }
+.btn.clear{ color:var(--miss); }
+.btn.primary{
+  background:var(--accent); color:var(--bg-deep); border-color:var(--accent); font-weight:600;
+}
+.btn.primary:hover{ filter:brightness(1.06); }
+.btn:disabled{
+  opacity:0.4; cursor:not-allowed; color:var(--ink-dim);
+  background:var(--surface); border-color:var(--line);
+}
+.btn:disabled:hover{ background:var(--surface); border-color:var(--line); }
+.btn.locked{ opacity:0.4; cursor:not-allowed; }
+.btn.locked:hover{ background:var(--surface); border-color:var(--line); }
 
-function openConfirm(action){
-  confirmAction = action;
-  confirmText.textContent = action === 'reset'
-    ? "This will clear your progress on the current board."
-    : "This will start a fresh board and your current progress will be lost.";
-  confirmOverlay.classList.add('show');
+/* ===================== legend strip under the toolbar ===================== */
+.legend{
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  margin-top:8px; font-size:0.72rem; color:var(--ink-dim);
+  flex:0 0 auto;
 }
-function closeConfirm(){
-  confirmOverlay.classList.remove('show');
-  confirmAction = null;
-}
-document.getElementById('confirmYesBtn').addEventListener('click', ()=>{
-  Sound.button();
-  const action = confirmAction;
-  closeConfirm();
-  if(action==='reset') resetMarksOnly();
-  else if(action==='new') newGame();
-});
-document.getElementById('confirmNoBtn').addEventListener('click', ()=>{ Sound.button(); closeConfirm(); });
+.legend .item{ display:flex; align-items:center; gap:5px; }
+.legend .swatch{ width:12px; height:12px; border-radius:3px; }
+.legend .swatch.owl{ background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:9px; }
 
-document.getElementById('shareWinBtn').addEventListener('click', (e)=> sharePuzzle(e.currentTarget, true));
-document.getElementById('shareLoseBtn').addEventListener('click', (e)=> sharePuzzle(e.currentTarget, false));
-
-/* ---------- owl / X mode buttons ---------- */
-const owlModeBtn = document.getElementById('owlModeBtn');
-const xModeBtn = document.getElementById('xModeBtn');
-const xModeIcon = document.getElementById('xModeIcon');
-const xModeLabel = document.getElementById('xModeLabel');
-function updateXModeBtn(){
-  xModeIcon.textContent = xGlyph==='q' ? '?' : '✕';
-  xModeLabel.textContent = xGlyph==='q' ? 'Mark ?' : 'Mark X';
-}
-function setMode(m){
-  if(m==='x' && mode==='x'){
-    // already in x-mode: tapping again swaps the mark's icon between ✕ and ?
-    xGlyph = xGlyph==='x' ? 'q' : 'x';
-    Sound.modeSwitch();
-    updateXModeBtn();
-    render();
-    return;
-  }
-  if(mode !== m) Sound.modeSwitch();
-  mode = m;
-  owlModeBtn.classList.toggle('active', m==='owl');
-  xModeBtn.classList.toggle('active', m==='x');
-  owlModeBtn.setAttribute('aria-pressed', m==='owl' ? 'true' : 'false');
-  xModeBtn.setAttribute('aria-pressed', m==='x' ? 'true' : 'false');
-}
-owlModeBtn.addEventListener('click', ()=>setMode('owl'));
-xModeBtn.addEventListener('click', ()=>setMode('x'));
+/* ===================== daily mode: endless-only controls are hidden, not
+   removed (see DAILY.enabled in js/daily/daily.js) ===================== */
+body.daily .selectbar,
+body.daily #hintBtn,
+body.daily #newBtn,
+body.daily #playAgainBtn,
+body.daily #freshBtn{ display:none; }
+.btn[hidden]{ display:none; }
+.daily-countdown{ display:none; font-variant-numeric:tabular-nums; }
+body.daily .daily-countdown{ display:block; }
