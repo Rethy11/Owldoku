@@ -15,6 +15,13 @@ async function captureResultImage(won){
   // Work on a detached clone, off-screen, so nothing about the live card
   // or page is ever touched by the capture process.
   const clone = cardEl.cloneNode(true);
+  // Drop whatever is hidden on the live card. Some of it is hidden by
+  // ID-based CSS (e.g. "Play again" in daily mode), which stops matching
+  // once the clone's IDs are stripped below.
+  const cloneEls = clone.querySelectorAll('*');
+  cardEl.querySelectorAll('*').forEach((el, i) => {
+    if(getComputedStyle(el).display === 'none') cloneEls[i].remove();
+  });
   clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   clone.removeAttribute('id');
 
@@ -95,11 +102,9 @@ function puzzleShareURL(){
 // Everyone has the same board each day, so the daily result only needs to
 // name the day and point at the site.
 function dailyShareText(won){
-  const title = `Owldoku #${dayNumber(dailyKey)}`;
+  if(won) return `I just beat Owldoku\u2019s daily puzzle in: ${formatTime(seconds)}, can you beat my time?`;
   const tries = dailyAttempt > 1 ? ` (try ${dailyAttempt})` : '';
-  if(!won) return `${title}: the owls beat me today${tries} \u{1F989}`;
-  const lives = '\u2764\uFE0F'.repeat(hearts) + '\u{1F5A4}'.repeat(3 - hearts);
-  return `${title} \u{1F989} solved in ${formatTime(seconds)}${tries}\n${lives}`;
+  return `Owldoku #${dayNumber(dailyKey)}: the owls beat me today${tries} \u{1F989}`;
 }
 
 async function sharePuzzle(btn, won){
