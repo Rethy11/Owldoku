@@ -218,8 +218,6 @@ function initDaily(){
   document.body.classList.add('daily');
   document.getElementById('sizeSelect').value = String(DAILY.size);
   document.getElementById('difficultySelect').value = DAILY.difficulty;
-  document.getElementById('shareWinBtn').textContent = 'Share result';
-  document.getElementById('shareLoseBtn').textContent = 'Share result';
   document.getElementById('loseText').textContent = DAILY.allowRetry
     ? "Too many owls bumped into each other. Give today's board another go."
     : 'Too many owls bumped into each other. Come back tomorrow for a new board.';
